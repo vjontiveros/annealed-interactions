@@ -3,15 +3,16 @@ file_names <- c("bci", "LZ_zoo", "Muggelsee_zoo", "Muggelsee_phyto",
                 "ecnasap", "portal_rodents", "women_gut", "WVirginia")
 
 cores <- c(
-  as.integer((35+102)/2),
-  as.integer((19+63)/2),
-  as.integer((31+101)/2),
-  as.integer((57+152)/2),
-  as.integer((54+82)/2),
-  as.integer((12+29)/2),
-  as.integer((8+21)/2),
-  as.integer((56+101)/2)
+  as.integer((36+103)/2), 
+  as.integer((20+64)/2),
+  as.integer((33+101)/2), 
+  as.integer((59+153)/2),
+  as.integer((54+83)/2),  
+  as.integer((13+29)/2),
+  as.integer((11+21)/2),  
+  as.integer((57+102)/2)
 )
+
 
 # Create the output directory if it doesn't exist yet
 dir.create("output", showWarnings = FALSE, recursive = TRUE)
