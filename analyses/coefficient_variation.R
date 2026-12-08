@@ -3,14 +3,14 @@ file_names <- c("bci", "LZ_zoo", "Muggelsee_zoo", "Muggelsee_phyto",
                 "ecnasap", "portal_rodents", "women_gut", "WVirginia")
 
 cores <- c(
-  as.integer((36+103)/2), 
-  as.integer((20+64)/2),
-  as.integer((33+101)/2), 
-  as.integer((59+153)/2),
-  as.integer((54+83)/2),  
-  as.integer((13+29)/2),
-  as.integer((11+21)/2),  
-  as.integer((57+102)/2)
+  as.integer((36+103)/2),   # bci
+  as.integer((20+64)/2),    # LZ_zoo
+  as.integer((33+101)/2),   # Muggelsee_zoo
+  as.integer((59+153)/2),   # Muggelsee_phyto
+  as.integer((54+83)/2),    # ecnasap
+  as.integer((13+29)/2),    # portal_rodents
+  as.integer((11+21)/2),    # women_gut
+  as.integer((57+102)/2)    # WVirginia
 )
 
 
