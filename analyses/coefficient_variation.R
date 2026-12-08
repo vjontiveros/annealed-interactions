@@ -44,7 +44,7 @@ for (i in seq_along(file_names)) {
   })
   
   # Save to CSV
-  out_path <- paste0("results/new/cv_", file_names[i], ".csv")
+  out_path <- paste0("output/coefficient_variation/cv_", file_names[i], ".csv")
   write.csv(cv_species, out_path, row.names = TRUE)
   
   cat("Successfully processed:", file_names[i], "-> Saved to", out_path, "\n")
