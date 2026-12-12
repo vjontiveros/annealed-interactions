@@ -4,31 +4,7 @@ source("R/compute_MWSS.R")
 #
 # Stage 1: log x_i(t+1) - log x_i(t) = b0 + b1 x_i(t) + b2 M(t) + e_i(t), over valid transitions.
 # Stage 2: Var_i[e_i(t)] / |b1| = c0 + c1 S~(t)  (non-negative least squares), over valid instants.
-#
-# Changes with respect to the published version (cambios_repositorio.md, Sec. A1):
-#  1. Zeros (abundances below the detection limit) are not replaced in the regressions: a transition
-#     t -> t+1 of species i enters only if x_i(t) > 0 and x_i(t+1) > 0. `off` is used only in
-#     M(t) and Sigma(t). The variance at each instant uses the valid species of that instant, and only
-#     instants with at least two valid transitions enter stage 2.
-#  2. Stage-2 regressor corrected for the loss of correlation of Sigma within a sampling interval:
-#     S~(t) = mean(S) + rb (S(t) - mean(S)), rb = (1 + min(max(rho1, 0), 1)) / 2, with rho1 the lag-1
-#     autocorrelation of Sigma over all censuses. The same S~ is used in the MWSS.
-#  3. Bootstrap: B1 resamples of the transitions in stage 1 and B2 resamples of the instants in
-#     stage 2. Each resample is represented by the multiplicities of the resampled units; stage 2
-#     uses the closed-form solution of NNLS with two coefficients (nnls2_batch).
-#  4. Central values: bootstrap means of the coefficients (replicates with a variance set to 0 by
-#     NNLS count with their value, 0). Unchanged.
-#  5. Joint replicates of (b0, b1, b2, c0, c1): n_keep per S, pairing replicate j of stage 2 with
-#     replicate (j - 1) mod B1 + 1 of stage 1. Returned as attr(out, "replicates").
-#     The e_* columns are kept only for compatibility and are no longer used: e_sigma_env2/r is the
-#     error of 2 sigma_env^2 / r and e_r the error of r - sigma_env^2.
-#  6. Dead code removed (unused nnls/lm fit of stage 2).
-#  7. Diagnostics added to the output: rho1 and the fractions of stage-2 replicates with c0 = 0 and
-#     with c1 = 0.
 
-# Closed-form NNLS for y ~ a + b x with a, b >= 0, for many resamples at once. Each argument is a
-# vector with one entry per resample: n = sum of weights, and the weighted sums of x, x^2, y, x y,
-# y^2. Returns a two-column matrix (a, b).
 nnls2_batch <- function(n, Sx, Sxx, Sy, Sxy, Syy) {
   den <- n * Sxx - Sx^2
   b <- (n * Sxy - Sx * Sy) / den
