@@ -79,7 +79,7 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
     err1 <- apply(boot_coefs_1, 2, sd)
     beta1 <- coefs1[2]
 
-    # ---------------- stage 2 variables: variance per instant and corrected regressor (A1.1, A1.2)
+    # ---------------- stage 2 variables: variance per instant and corrected regressor
     mres <- matrix(NA_real_, nrow = n_steps, ncol = N)
     mres[keep_m] <- res                             # same column-major order as `keep`
     n_valid <- rowSums(!is.na(mres))
@@ -97,7 +97,7 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
     Sv <- SS_all[tt]                                # corrected Sigma for the MWSS
     n2 <- length(sr)
 
-    # ---------------- stage 2: bootstrap of the instants with closed-form NNLS (A1.3)
+    # ---------------- stage 2: bootstrap of the instants with closed-form NNLS
     boot_coefs <- matrix(NA_real_, nrow = B2, ncol = 2)
     done <- 0
     while (done < B2) {
@@ -113,7 +113,7 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
     coefs2 <- colMeans(boot_coefs)
     err2 <- apply(boot_coefs, 2, sd)
 
-    # ---------------- parameters (A1.4: means of the bootstrap coefficients)
+    # ---------------- parameters
     rminusT <- coefs1[1] / abs(beta1)
     mu <- coefs1[3] / abs(beta1)
     T_est <- coefs2[1] / 2
@@ -128,7 +128,7 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
                          err1[3] / abs(beta1), err2[2] * r, err1[1] / abs(beta1), err1[2], mrss,
                          rho1, mean(boot_coefs[, 1] == 0), mean(boot_coefs[, 2] == 0))
 
-    # ---------------- joint replicates (A1.5)
+    # ---------------- joint replicates
     j <- seq_len(min(n_keep, B2))
     j1 <- (j - 1) %% B1 + 1
     reps[[out_line]] <- data.frame(S = i, rep = j,
