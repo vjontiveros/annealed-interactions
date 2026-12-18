@@ -1,146 +1,198 @@
 # Annealed-interactions
 
-This repository contains the numerical pipeline to reproduce the results from the preprint:
+Code and results to reproduce the analyses of the manuscript
 
-> **"Consistent determination of stability regimes in natural ecological communities from abundance time series"**
+> A. Megías, V. J. Ontiveros, D. Alonso and J. A. Capitán, **"Inference of Stability Regimes in Natural Ecological Communities"**.
 
-This package analyses the moments of the distribution of interaction coefficients of a model showing generalized Lotka–Volterra (gLV) dynamics. The prerequisites for running all the codes in this repository are:
-* **Python:** `>= 3.8`
-* **R:** `>= 4.0` *(Must be installed and added to your system `PATH` for `rpy2` integration for running the Jupyter notebook in `notebook/` directory)*
+For a stochastic generalized Lotka–Volterra (gLV) model with random, time-varying (annealed) interactions and
+environmental noise, the effective single-species process of dynamical mean-field theory is recast as a two-stage
+regression. From abundance time series it estimates the mean (μ) and standard deviation (σ_int) of interaction
+strengths, the environmental noise (σ_env) and the census interval in units of the growth time (rΔt), which fix the
+shape α of the stationary Gamma species abundance distribution and hence the stability phase of the community.
+
+Prerequisites: **R ≥ 4.0** and **Python ≥ 3.8**. All commands below are run from the repository root unless stated
+otherwise.
 
 ---
 
-## Repository Structure
+## Repository structure
 
-| Folder / File | Description |
+| Folder / file | Description |
 | :--- | :--- |
-| **`R/`** | Scripts in R for package loading, and subroutines involved in the inference of the parameters of the annealed dynamics. |
-| **`analyses/`** | R and Python scripts implementing the parameter estimation of the annealed dynamics, the core determination, maximum likelihood parameter estimation for the Gamma PDF, and coefficient of variation estimate. |
-| **`data/`** | Empirical data used for this work and scripts for getting processed files. |
-| `data/processed/` | Processed abundance time-series datasets stored in `.RData` format. |
-| `data/raw/` | Original abundance time-series datasets selected for this study. |
-| **`notebook/`** | Jupyter notebook for testing the simulation and analysis codes. |
-| **`simulations/`** | Core numerical simulation engine for stochastic gLV dynamics. |
-| `simulations/output_simulations/` | Simulated time series analyzed in the manuscript. |
-| `simulations/config_Nspecies_Dynamical.yaml` | Simulation config file (species count, noise level, interaction scales). |
-| `simulations/simulations_Nspecies_Dynamical_extra_species.py` | Python script for gLV SDE integration with annealed interactions. |
-| **`output/`** | Directory storing intermediate calculated files. |
-| `output/inference/` | Estimates for the parameters of the annealed dynamics. |
-| `output/coefficient_variation/` | Coefficient of variation of different datasets. |
-| `output/results_alpha/` | Estimates of the parameter of the Gamma distribution. |
+| **`R/`** | `gLV_moments.R` (two-stage estimator with bootstrap), `compute_MWSS.R` (fit quality used to find the core), `packages.R` (installs and loads the R packages). |
+| **`analyses/`** | Analysis scripts: estimation for every core size, core determination, estimates per community and Table I, predicted and observed variability, Gamma fits of the SADs, and the analyses of the synthetic communities. |
+| **`data/`** | `raw/`: original data; `processed/`: abundance time series (`.RData`, object `data`, censuses × species); `*.R`: scripts that build `processed/` from `raw/` or from the online sources. |
+| **`simulations/`** | Simulator of the stochastic gLV model (`simulations_Nspecies_Dynamical_extra_species.py`), its configuration files, and the scripts that generate the synthetic communities of the manuscript. |
+| `simulations/output_simulations/` | Simulated time series analyzed in the manuscript: `validation/` (Fig. 2a), `effect_T/` (effect of the number of censuses, SM) and `method_figure/` (Fig. S1). |
+| **`output/`** | All the results from which the figures and Table I are drawn (see below). |
+| **`notebook/`** | `figures.ipynb`: draws all the figures of the manuscript and the SM from `output/`. `Example_simulation_and_analysis.ipynb`: the whole method on one simulated community. |
+| **`figures/`** | Figures written by `notebook/figures.ipynb`. |
+
+### Contents of `output/`
+
+| Path | Produced by | Contents |
+| :--- | :--- | :--- |
+| `inference/moments_<dataset>.csv` | `analyses/get_moments_loop.R` | Estimates for every core size: row *i* (counting from 0) ↔ *S* = *i* + 3. |
+| `inference/replicates_<dataset>.csv.gz` | `analyses/get_moments_loop.R` | 1000 joint bootstrap replicates of the five regression coefficients (β₀, β₁, β₂, c₀, c₁) per *S*. |
+| `cores.csv` | `analyses/core_limits.py` | Core of each dataset (S_lo–S_hi), change points and MWSS levels. |
+| `estimates/` | `analyses/estimates.R` | Estimates per *S* (Fig. 3a) and per community with their 68 % intervals (Fig. 2b), and `table_I.tex`. |
+| `coefficient_variation/` | `analyses/coefficient_variation.R` | Observed and predicted temporal coefficient of variation (Fig. 3b). |
+| `sad/` | `analyses/alpha_gamma_MLE.R` | Maximum-likelihood Gamma fits of the SADs (SM). |
+| `validation/` | `analyses/validation.R` | Estimates for the synthetic communities of the two transects (Fig. 2a). |
+| `validation_z/` | `analyses/validation_z.R` | Standardised errors of the estimates in synthetic communities (SM). |
+| `effect_T/` | `analyses/effect_T.R` | Estimates of α in series simulated with the number of censuses of each dataset (SM). |
+| `method_figure/` | `analyses/method_figure.R` | Data of the regression schematic (Fig. S1). |
+
+**Columns of `moments_<dataset>.csv`.** Because the unit of abundance is arbitrary, the identifiable quantities are
+μ, σ²_env/r, rσ²_int and rΔt; estimates are given in units of r = 1. `sigma_env2/r` = σ²_env/r, `mu` = μ,
+`sigma_int2` = rσ²_int, `r` = carrying capacity *K* **in the units of the data** (not the growth rate), `beta1` = β₁
+(so that rΔt = *K* |β₁|); `e_*` are bootstrap standard errors; `MWSS` is the mean weighted sum of squares used to
+find the core; `rho1` is the lag-one autocorrelation of Σ̂(t); `frac_c0_zero` and `frac_c1_zero` are the fractions of
+bootstrap replicates in which the second-stage intercept or slope is zero.
 
 ---
 
-## Required Packages & Setup
+## Installation
 
-### 1. R Dependencies
-
-The analysis and inference workflows rely on the following key R libraries:
-
-* **`tidyverse`**: Core data-science collection used throughout the workflows (piping, wrangling, plotting, and tidy data conventions via packages such as `ggplot2`, `tidyr`, `readr`, and `purrr`).
-* **`nnls`**: Non-negative least squares. Fits linear models with coefficients constrained to be ≥ 0, which is useful for mixture weights, compositional unmixing, and other non-negative parameter estimates.
-* **`matrixStats`**: Fast row- and column-wise statistics on numeric matrices (`rowMeans`, `colSds`, `rowMedians`, and related summaries) without converting data to data frames.
-* **`rgbif`**: R client for [GBIF](https://www.gbif.org/) (Global Biodiversity Information Facility). Queries and downloads species occurrence records and related biodiversity metadata.
-* **`dplyr`**: Data manipulation and transformation (filter, select, mutate, join, summarize, and grouped operations).
-* **`tools`**: Base R utilities for file and package tasks, including extension handling (`file_ext`, `file_path_sans_ext`) and checksum helpers used when managing input files.
-* **`MASS`**: Functions from *Modern Applied Statistics with S*, including additional distribution fitting (`fitdistr`), negative-binomial GLMs (`glm.nb`), and multivariate / robust statistical methods.
-* **`fitdistrplus`**: Maximum Likelihood Estimation for parametric distributions (Gamma fitting).
-* **`readxl`**: Imports Excel workbooks (`.xls` / `.xlsx`) into R without requiring Microsoft Excel or Java.
-* **`httr`**: HTTP client for R, used to send requests and download the Müggelsee BioTIME datasets.
-* **`readr`**: Fast and consistent reading of rectangular data files such as CSV files, including the BioTIME reference tables.
-* **`fs`**: Cross-platform file-system utilities, used when downloading and managing the Müggelsee datasets.
-
-To install and load all necessary R packages used across this repository, run:
+### R
 
 ```r
-source("R/packages.R")
+source("R/packages.R")   # installs (if needed) and loads matrixStats, tidyverse, rgbif, readxl and httr
 ```
 
-`R/packages.R` attaches:
+Only `matrixStats` is needed for the estimation and the analyses; `tidyverse`, `rgbif`, `readxl` and `httr` are used
+by the scripts in `data/` that prepare the datasets. `parallel` (used to run the analyses of synthetic communities on
+several cores) comes with R; on Windows those analyses run on one core.
 
-```r
-packages <- c(
-  "tidyverse",    # used all over
-  "nnls",
-  "matrixStats",
-  "rgbif",
-  "dplyr",
-  "tools",        # base R; usually already available
-  "MASS",
-  "fitdistrplus",
-  "readxl",
-  "httr",
-  "readr",
-  "fs"             # used to download and handle Müggelsee data
-)
-```
-
-`tools` ships with base R and therefore normally does not need to be installed from CRAN. `dplyr` and `readr` are also included in `tidyverse`, but they are listed explicitly because they are used directly in specific workflows.
-
-### 2. Running gLV simulations
-
-Stochastic gLV integrations are implemented in Python. Running the simulations requires:
-
-* **`numpy`**: Array operations and linear algebra for species abundances and interaction matrices.
-* **`scipy`**: Scientific computing utilities used alongside the SDE integrator.
-* **`sdeint`**: Numerical integration of stochastic differential equations ([https://github.com/mattja/sdeint](https://github.com/mattja/sdeint)).
-* **`pyyaml`**: Parsing YAML configuration files to manage simulation parameters and initial conditions.
-
-For the analysis and representation of the files:
-
-* **`matplotlib`**: Plotting and visualizing different quantities.
-* **`pandas`**: Structuring output data into DataFrames for easy post-simulation analysis and CSV export.
-
-Install them with:
+### Python
 
 ```bash
-pip install numpy scipy sdeint pyyaml matplotlib pandas
+pip install numpy scipy pandas pyyaml matplotlib ruptures pyreadr jupyter
 ```
 
-From the `simulations/` directory, run:
+| Package | Used by |
+| :--- | :--- |
+| `numpy`, `pyyaml` | simulator |
+| `pandas`, `ruptures` | core determination (`analyses/core_limits.py`) |
+| `scipy`, `matplotlib`, `jupyter` | notebooks |
+| `pyreadr` | reading the `.RData` files from Python (Fig. 1 and the SAD figure in `figures.ipynb`; optional column of `cores.csv`) |
+
+`figures.ipynb` uses LaTeX for the text of the figures if a LaTeX installation is found, and matplotlib's mathtext
+otherwise.
+
+---
+
+## Reproducing the results
+
+The results of every step are included in `output/`, so the figures can be drawn directly with
+`notebook/figures.ipynb`. To recompute them, run the steps in this order.
+
+### 1. Natural communities
 
 ```bash
-python3 simulations_Nspecies_Dynamical_extra_species.py config_Nspecies_Dynamical.yaml
+Rscript analyses/get_moments_loop.R        # estimator for every S of the 8 datasets (several hours)
+python  analyses/core_limits.py            # cores -> output/cores.csv
+Rscript analyses/estimates.R               # estimates, intervals and Table I
+Rscript analyses/coefficient_variation.R   # observed and predicted CV
+Rscript analyses/alpha_gamma_MLE.R         # Gamma fits of the SADs
 ```
 
-#### Simulation config (`config_Nspecies_Dynamical.yaml`)
+`analyses/get_moments.R` runs the estimator for some datasets only, e.g. `Rscript analyses/get_moments.R LZ_zoo
+portal_rodents`. The estimator uses 10⁴ bootstrap resamples of the log-changes (first stage) and 10⁶ of the censuses
+(second stage) for each *S*, with `set.seed(123)` set once per dataset.
 
-This YAML file sets the inputs for each simulated community. The default values are:
+**Core.** Species are ranked by mean abundance and the model is fitted to the *S* most abundant ones for every *S*.
+log MWSS(*S*) is approximated by three constant levels (optimal segmentation with ℓ₁ cost, `ruptures.Dynp`, segments
+of at least 3 values of *S*); the core is the middle segment. A change point is the first *S* of the next regime, so
+it is not part of the core.
+
+### 2. Synthetic communities
+
+```bash
+# Validation (Fig. 2a): 9 points x 100 communities, S = 200, T = 200
+cd simulations && python validation_design.py && cd ..
+Rscript analyses/validation.R [number of cores]
+
+# Standardised errors (SM): 2 cases x 1000 communities, S = 50 (about 460 MB of series, not included)
+python simulations/validation_z_design.py
+Rscript analyses/validation_z.R [number of cores]
+
+# Effect of the number of censuses (SM); uses output/estimates/
+Rscript analyses/effect_T.R design
+python  simulations/effect_T_design.py
+Rscript analyses/effect_T.R analyse [number of cores]
+
+# Regression schematic (Fig. S1)
+python simulations/simulations_Nspecies_Dynamical_extra_species.py simulations/config_method_figure.yaml
+Rscript analyses/method_figure.R
+```
+
+All simulations use fixed seeds, so they regenerate the same series.
+
+### 3. Figures
+
+Open `notebook/figures.ipynb` and run all the cells: Figs. 1–3 of the manuscript, the SM figures and Table I.
+
+---
+
+## Simulator
+
+`simulations/simulations_Nspecies_Dynamical_extra_species.py` integrates the stochastic gLV model with annealed
+interactions (Stratonovich) for `Nspecies` interacting species plus `Nextra` non-interacting ("extra") species,
+whose abundances are drawn independently from a Gamma distribution at each census. The scheme is Heun in log *x*,
+vectorized over realizations and species, with the interaction sums excluding the species itself. From
+`simulations/`:
+
+```bash
+python simulations_Nspecies_Dynamical_extra_species.py config_Nspecies_Dynamical.yaml
+```
+
+Output: one file per realization, `Sim_<i>_Temp_<σ²_env>_mu_<μ>_sigma_<σ_int>_N_<S>_extra_<Nextra>.txt.gz`, with one
+row per census and columns time, the `Nspecies` abundances and the `Nextra` extra abundances.
+
+**Finite S.** Because the interaction sums exclude the species itself, the estimator returns the effective
+parameters μ/κ and σ_int √(1 − 1/S)/κ, with κ = 1 + μ/S (SM). To simulate a community whose estimates are
+(μ̂, σ̂_int), use μ = μ̂ κ′ and σ_int = σ̂_int κ′/√(1 − 1/S), with κ′ = 1/(1 − μ̂/S).
+
+### Configuration (`config_Nspecies_Dynamical.yaml`)
 
 | Parameter | Default | Meaning |
 | :--- | :--- | :--- |
-| `path` | `output_simulations/` | Output directory. |
+| `path` | `output_simulations` | Output directory. |
 | `dt` | `0.02` | Integration time step. |
-| `Nspecies` | `50` | Number of focal species in the community. |
-| `Nextra` | `20` | Number of extra species excluded of the annealed-interaction dynamics. |
-| `x0` | np.full(Nspecies, 1./Nspecies) | Initial conditions for the population dynamics. |
-| `r` | `1.0` | Intrinsic growth rate (shared across species). |
-| `mu` | `-2.` | Mean of the interaction-matrix entries. |
-| `sigma2_int` | `0.01` | Variance of the interaction-matrix entries. |
-| `sigma2_env` | `0.1` | Environmental noise intensity. |
+| `Nspecies` | `50` | Number of interacting species *S*. |
+| `Nextra` | `20` | Number of non-interacting extra species. |
+| `x0` | `stationary` | Initial condition: `stationary` (stationary Gamma SAD of the mean-field theory, followed by a burn-in), a number (the same for every species) or a list of `Nspecies` values. |
+| `burn_in` | `auto` | Time integrated before the first census: `auto` is 5/*M* with the stationary start and 0 otherwise. |
+| `seed` | `123` | Seed of the random number generator (remove it for a random seed). |
+| `r` | `1.0` | Growth rate (shared across species). |
+| `mu` | `-2.` | μ: *S* times the mean of the interaction coefficients. |
+| `sigma2_int` | `0.01` | σ²_int: *S* times the variance of the interaction coefficients. |
+| `sigma2_env` | `0.1` | Environmental noise intensity σ²_env (one value or a list). |
 | `Nreal` | `1` | Number of independent realizations. |
-| `Nprint` | `1` | Output/print cadence during a realization. |
-| `Nsteps` | `1000` | Number of integration steps per realization. |
-| `mu_extra` | `1.e-3` | Mean of the extra species. |
-| `sigma2_extra` | `1.e-4` | Variance of the extra species. |
+| `Nprint` | `1` | Integration steps between censuses (census interval = `Nprint` × `dt`). |
+| `Nsteps` | `1000` | Number of census intervals (`Nsteps` + 1 censuses). |
+| `mu_extra` | `1.e-3` | Mean abundance of the extra species. |
+| `sigma2_extra` | `1.e-4` | Variance of the abundance of the extra species. |
+| `fmt` | `%.18e` | Number format of the output files. |
 
-Change these fields to scan different community sizes, interaction scales, or noise levels without editing the Python integrator.
+---
 
-### 3. An example
+## Example notebook
 
-In the `notebook/` directory, there is a Jupyter notebook for simulating a trajectory, inferring the parameters of the model, and determining the core.
+`notebook/Example_simulation_and_analysis.ipynb` simulates one community (*S* = 50 interacting plus 20 extra
+species), plots its time series and SAD, runs the estimator for every *S*
+(`analyses/get_moments_simulation.R`, called through `Rscript`), determines the core with the same criterion as for
+the data, and compares the estimates with the true and effective values. `Rscript` is looked for in the `PATH`, in
+`R_HOME` and, on Windows, in `C:\Program Files\R`; otherwise set the environment variable `RSCRIPT` to its full path.
+With the bootstrap of the manuscript the estimation takes 2–3 h; `QUICK = True` (10³ and 10⁵ resamples) takes about
+15 min.
 
-The required Python packages are:
-* **`jupyter`**: Interactive notebook environment for running `.ipynb` files.
-* **`numpy`**: Fundamental package for array manipulation and numerical operations.
-* **`matplotlib`**: Data visualization and plotting library.
-* **`pyyaml`**: Parsing and handling YAML configuration files.
-* **`tqdm`**: Progress bar utility tailored for tracking loops in Jupyter notebooks.
-* **`ruptures`**: Time-series library for offline change-point detection.
-* **`rpy2`**: Python-to-R interface for executing R code and passing data objects.
-* **`pandas`**: Data structure support required for Python-to-R DataFrame conversions via `rpy2`.
+---
 
-To install these packages run:
+## Data
 
-```bash
-pip install jupyter numpy matplotlib pyyaml tqdm ruptures rpy2 pandas
+The datasets and their sources are described in the manuscript (End Matter D): Barro Colorado Island (BCI, `bci`),
+Lake Zürich zooplankton (LZ, `LZ_zoo`), Lake Müggelsee zooplankton and phytoplankton (LMz, `Muggelsee_zoo`; LMp,
+`Muggelsee_phyto`), ECNASAP groundfish (`ecnasap`), Portal Project rodents (PP, `portal_rodents`), women gut
+microbiota (WG, `women_gut`) and North American Breeding Bird Survey, West Virginia (NABBS, `WVirginia`).
