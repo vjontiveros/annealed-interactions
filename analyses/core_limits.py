@@ -1,76 +1,66 @@
-"""Change points of the MWSS profile with PELT, for the user to choose the core interval.
+"""Core of each dataset by the three-regime criterion on the MWSS(S) curve.
 
-For each output/inference/moments_<dataset>.csv, PELT segments the MWSS column and the script
-prints every segment, both as row indices and as core sizes S. The core of each dataset is chosen
-by the user from these segments (SM Sec. S3.1: the plateau of the MWSS between two change points)
-and written, in S, in CHOSEN_CORES. The chosen cores are saved to output/cores.csv, which the later
-analysis and figure scripts read. No core interval is assumed in advance.
+Input:  output/inference/moments_<dataset>.csv (analyses/get_moments_loop.R); row i (from 0) <-> S = i + 3.
+        A segment [a, b) of rows is the core S = a + 3, ..., b + 2.
+Output: output/cores.csv with, for each dataset: S_lo, S_hi and S_mid of the core, the two change points in
+        row indices plus the length of the curve (as ruptures returns them), the median MWSS of the three
+        segments and of the core, and the first S whose core includes a zero (if the data are available).
 
-Conversion: row i of moments_<dataset>.csv (counting from 0) corresponds to S = i + 3, because
-get_moments_loop.R fits ranks = 3:ncol(data). ruptures returns segment ends as exclusive indices,
-so a segment [a, b) holds rows a, ..., b - 1, i.e. core sizes S = a + 3, ..., b + 2.
-
-Penalty: 0.5, and 0.1 for portal_rodents (to get more than one change point). If the plateau of a
-dataset starts at S = 3, so that no change point bounds it from below, halve its penalty in PENALTY
-until a lower change point appears.
-
-Usage (from the repository root):
-  1. python analyses/core_limits.py          prints the segments of every dataset
-  2. write the chosen interval of each dataset, in S, in CHOSEN_CORES
-  3. python analyses/core_limits.py          prints them again and writes output/cores.csv
+Run from the repository root:  python analyses/core_limits.py
 """
-
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import ruptures as rpt
 
 FOLDER = Path("output/inference")
+DATA = Path("data/processed")
 OUT = Path("output/cores.csv")
-MIN_S = 3            # core size of row 0 (get_moments_loop.R starts at ranks = 3)
-DEFAULT_PENALTY = 0.5
-PENALTY = {"portal_rodents": 0.1}
+MIN_S = 3          # core size of row 0 (get_moments_loop.R starts at ranks = 3)
+MIN_SEGMENT = 3    # minimum number of core sizes in each of the three segments
 
-# Core of each dataset chosen by the user from the printed segments, in S: {"dataset": (S_lo, S_hi)}
-CHOSEN_CORES = {
-    "bci":             (36, 103),
-    "LZ_zoo":          (20,  64),
-    "Muggelsee_zoo":   (33, 101),
-    "Muggelsee_phyto": (59, 153),
-    "ecnasap":         (54,  83),
-    "portal_rodents":  (13,  29),
-    "women_gut":       (11,  21),
-    "WVirginia":       (57, 102),
-}
 
-rows, missing = [], []
+def core_three_regimes(mwss, S0=MIN_S, min_segment=MIN_SEGMENT):
+    """(S_lo, S_hi, change points in rows + curve length, median MWSS of the three segments)."""
+    w = np.asarray(mwss, dtype=float)
+    c1, c2, n = rpt.Dynp(model="l1", min_size=min_segment, jump=1).fit(np.log(w)).predict(n_bkps=2)
+    levels = tuple(float(np.median(w[a:b])) for a, b in ((0, c1), (c1, c2), (c2, n)))
+    return S0 + c1, S0 + c2 - 1, (c1, c2, n), levels
+
+
+def first_S_with_zeros(name, S_values):
+    """First core size whose S most abundant species include a zero (NA counted as zero), or ''."""
+    path = DATA / f"{name}.RData"
+    try:
+        import pyreadr
+        A = next(iter(pyreadr.read_r(str(path)).values())).apply(pd.to_numeric, errors="coerce")
+    except Exception:          # pyreadr not installed or data not found: leave the column empty
+        return ""
+    A = A[A.sum(skipna=True).sort_values(ascending=False, kind="stable").index].fillna(0).to_numpy()
+    for S in S_values:
+        if (A[:, :S] == 0).any():
+            return int(S)
+    return ""
+
+
+rows = []
+print(f"{'':16} {'core (S)':>10} {'change points (S)':>18}   {'MWSS of the three segments':<28} {'core median MWSS':>16}")
 for file_path in sorted(FOLDER.glob("moments_*.csv")):
     name = file_path.stem.removeprefix("moments_")
     df = pd.read_csv(file_path)
     if "MWSS" not in df.columns:
         print(f"{file_path.name}: skipped (no 'MWSS' column)")
         continue
+    mwss = df["MWSS"].to_numpy()
+    S_lo, S_hi, cps, levels = core_three_regimes(mwss)
+    a, b = S_lo - MIN_S, S_hi - MIN_S + 1                 # rows [a, b) of the core
+    core_median = float(np.median(mwss[a:b]))
+    rows.append(dict(dataset=name, S_lo=S_lo, S_hi=S_hi, S_mid=(S_lo + S_hi) // 2, row_start=a, row_end=b,
+                     change_points=" ".join(map(str, cps)), mwss_levels=" ".join("%.4f" % v for v in levels),
+                     mwss_median_core=core_median,
+                     first_S_with_zeros=first_S_with_zeros(name, range(MIN_S, MIN_S + len(mwss)))))
+    print(f"{name:16} {f'{S_lo}-{S_hi}':>10} {f'{cps[0] + MIN_S} and {cps[1] + MIN_S}':>18}   "
+          f"{' / '.join('%.3f' % v for v in levels):<28} {core_median:>16.3f}")
 
-    signal = df["MWSS"].to_numpy()
-    pen = PENALTY.get(name, DEFAULT_PENALTY)
-    change_points = rpt.Pelt(model="l1", jump=1).fit(signal).predict(pen=pen)
-
-    print(f"{file_path.name}: penalty {pen:g}, change points (row indices) {change_points}")
-    print(f"  {'segment':>8} {'rows':>12} {'S interval':>14} {'S midpoint':>11} {'median MWSS':>12}")
-    for k, (a, b) in enumerate(zip([0] + change_points[:-1], change_points), start=1):
-        s_lo, s_hi = a + MIN_S, b - 1 + MIN_S
-        print(f"  {k:>8} {f'{a}-{b - 1}':>12} {f'[{s_lo}, {s_hi}]':>14} "
-              f"{(s_lo + s_hi) // 2:>11} {pd.Series(signal[a:b]).median():>12.4f}")
-
-    if name in CHOSEN_CORES:
-        s_lo, s_hi = CHOSEN_CORES[name]
-        print(f"  chosen core: S in [{s_lo}, {s_hi}], midpoint {(s_lo + s_hi) // 2}")
-        rows.append(dict(dataset=name, penalty=pen, S_lo=s_lo, S_hi=s_hi, S_mid=(s_lo + s_hi) // 2))
-    else:
-        missing.append(name)
-    print()
-
-if missing:
-    print("No core chosen yet for:", ", ".join(missing), "(add them to CHOSEN_CORES)")
-if rows:
-    pd.DataFrame(rows).to_csv(OUT, index=False)
-    print(f"Saved {OUT} ({len(rows)} datasets)")
+pd.DataFrame(rows).to_csv(OUT, index=False)
+print(f"Saved {OUT}")

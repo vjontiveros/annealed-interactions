@@ -1,119 +1,73 @@
-# Define directories
-data_dir   <- "data/processed"
-output_dir <- "output/inference"
-res_dir    <- "output/results_alpha"
+# Outputs in output/sad/:
+#   sad_ml.csv     dataset, S, alpha_ML, theta_ML (scale of x/mean(x)) and fraction of zeros and NA
+#   figS_sad.pdf   histogram of x/theta (density, bins of width 0.5, log scale) and fitted Gamma density
+#
+# Run from the repository root:  Rscript analyses/alpha_gamma_MLE.R
 
-if (!dir.exists(res_dir)) dir.create(res_dir, recursive = TRUE)
+DATASETS <- data.frame(
+  file  = c("bci", "LZ_zoo", "Muggelsee_zoo", "Muggelsee_phyto",
+            "ecnasap", "portal_rodents", "women_gut", "WVirginia"),
+  label = c("BCI", "LZ", "LMz", "LMp", "ECNASAP", "PP", "WG", "NABBS"),
+  stringsAsFactors = FALSE)
 
-file_list <- list.files(data_dir, pattern = "\\.RData$", full.names = TRUE)
+out_dir <- "output/sad"
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+cores <- read.csv("output/cores.csv", stringsAsFactors = FALSE)
 
-process_and_save <- function(file_path) {
-  base_name <- file_path_sans_ext(basename(file_path))
-  message(paste("\n--- Processing:", base_name, "---"))
-  
-  # 1. Locate and read the corresponding moments CSV file from output/
-  moments_path <- file.path(output_dir, paste0("moments_", base_name, ".csv"))
-  
-  if (!file.exists(moments_path)) {
-    warning(sprintf("Skipping %s: Corresponding moments file not found at '%s'", base_name, moments_path))
-    return(NULL)
-  }
-  
-  moments <- read.csv(moments_path)
-  
-  if (!("r" %in% names(moments))) {
-    warning(sprintf("Skipping %s: Column 'r' missing in '%s'", base_name, moments_path))
-    return(NULL)
-  }
-  
-  # 2. Load the dataset from .RData
-  file_env <- new.env()
-  load(file_path, envir = file_env)
-  
-  if (!("data" %in% ls(envir = file_env))) {
-    warning(sprintf("Skipping %s: Object 'data' not found inside .RData", base_name))
-    return(NULL)
-  }
-  
-  data <- file_env$data
-  n <- 3
-  m <- ncol(data)
-  
-  if (is.null(m) || m < n) {
-    warning(sprintf("Skipping %s: Insufficient columns (m = %s)", base_name, m))
-    return(NULL)
-  }
-  
-  ordered_cols <- order(colSums(data, na.rm = TRUE), decreasing = TRUE)
-  file_results <- vector("list", m - n + 1)
-  
-  # 3. Fit models
-  for (i in n:m) {
-    df <- data[, ordered_cols[1:i], drop = FALSE]
-    
-    r_val <- moments$r[i - 2]
-    if (is.null(r_val) || is.na(r_val) || r_val == 0) {
-      message(sprintf("  Col %d: Invalid moments$r value (%s) at index %d", i, r_val, i - 2))
-      next
-    }
-    
-    x <- as.numeric(as.matrix(df)) / r_val
-    
-    pos_vals <- x[x > 0 & !is.na(x)]
-    replacement <- if (length(pos_vals) > 0) 0.1 * min(pos_vals) else 1e-5
-    x[is.na(x) | x <= 0] <- replacement
-    
-    x_mean <- mean(x)
-    x_var  <- var(x)
-    
-    if (is.na(x_var) || x_var <= 0 || is.na(x_mean) || x_mean <= 0) {
-      shape_est <- NA_real_
-      shape_sd  <- NA_real_
-    } else {
-      fit2 <- tryCatch({
-        fit1 <- fitdist(
-          x, "gamma", method = "mle",
-          start = list(shape = (x_mean^2) / x_var, rate = x_mean / x_var)
-        )
-        
-        x_scaled <- x * fit1$estimate["rate"]
-        s_mean <- mean(x_scaled)
-        s_var  <- var(x_scaled)
-        
-        fitdist(
-          x_scaled, "gamma", method = "mle",
-          start = list(shape = (s_mean^2) / s_var, rate = s_mean / s_var)
-        )
-      }, error = function(e) {
-        message(sprintf("  Col %d MLE Error: %s", i, e$message))
-        return(NULL)
-      })
-      
-      shape_est <- if (!is.null(fit2)) fit2$estimate["shape"] else NA_real_
-      shape_sd  <- if (!is.null(fit2) && !is.null(fit2$sd) && "shape" %in% names(fit2$sd)) {
-        fit2$sd["shape"]
-      } else {
-        NA_real_
-      }
-    }
-    
-    file_results[[i - n + 1]] <- data.frame(
-      dataset = base_name,
-      col_index = i,
-      shape_est = unname(shape_est),
-      shape_sd  = unname(shape_sd),
-      stringsAsFactors = FALSE
-    )
-  }
-  
-  # 4. Save results per dataset
-  res_df <- bind_rows(file_results)
-  
-  if (nrow(res_df) > 0) {
-    save_path <- file.path(res_dir, paste0(base_name, "_gamma_results.csv"))
-    write.csv(res_df, save_path, row.names = FALSE)
-    message(sprintf("Successfully saved results to: %s", save_path))
-  }
+gamma_ml <- function(x) {
+  g <- log(mean(x)) - mean(log(x))                     # > 0 unless all x are equal
+  al <- uniroot(function(a) log(a) - digamma(a) - g, c(1e-8, 1e8), tol = 1e-12)$root
+  c(alpha = al, theta = mean(x) / al)
 }
 
-invisible(lapply(file_list, process_and_save))
+res <- list()
+for (j in seq_len(nrow(DATASETS))) {
+  f <- DATASETS$file[j]; k <- DATASETS$label[j]
+  cr <- cores[cores$dataset == f, ]
+  if (nrow(cr) != 1) stop("no core for ", f, " in output/cores.csv")
+  S <- floor((cr$S_lo + cr$S_hi) / 2 + 0.5)
+
+  load(file.path("data/processed", paste0(f, ".RData")))          # object 'data'
+  A <- as.matrix(data)
+  A <- A[, order(colSums(A, na.rm = TRUE), decreasing = TRUE), drop = FALSE]
+  x <- as.vector(A[, 1:S])
+  ok <- !is.na(x) & x > 0
+  zeros <- mean(!ok)
+  x[!ok] <- 0.1 * min(x[ok])
+  x <- x / mean(x)
+  p <- gamma_ml(x)
+  res[[k]] <- list(dataset = k, S = S, alpha_ML = unname(p["alpha"]), theta_ML = unname(p["theta"]),
+                   fraction_zeros = zeros, z = x / p["theta"])
+  cat(sprintf("%-8s S=%3d  alpha_ML=%.3f  zeros and NA: %.1f %%\n", k, S, p["alpha"], 100 * zeros))
+}
+
+tab <- do.call(rbind, lapply(res, function(r)
+  data.frame(dataset = r$dataset, S = r$S, alpha_ML = sprintf("%.4g", r$alpha_ML),
+             theta_ML = sprintf("%.4g", r$theta_ML), fraction_zeros = sprintf("%.4g", r$fraction_zeros))))
+write.csv(tab, file.path(out_dir, "sad_ml.csv"), row.names = FALSE)
+
+# ------------------------------------------------------------------ figure
+pdf(file.path(out_dir, "figS_sad.pdf"), width = 7.0, height = 3.3, pointsize = 9)
+par(mfrow = c(2, 4), mar = c(0, 0, 0, 0), oma = c(3.2, 4.2, 0.3, 0.3), mgp = c(2, 0.4, 0), tcl = -0.25)
+xs <- seq(1e-4, 8, length.out = 800)
+for (i in seq_along(res)) {
+  r <- res[[i]]
+  edges <- seq(0, ceiling(max(r$z) / 0.5) * 0.5 + 0.5, by = 0.5)
+  h <- hist(r$z, breaks = edges, plot = FALSE)$density
+  plot(NA, xlim = c(0, 8), ylim = c(1e-3, 10), log = "y", xaxs = "i", axes = FALSE)
+  keep <- h > 0 & edges[-length(edges)] < 8
+  rect(edges[-length(edges)][keep], 1e-3, pmin(edges[-1][keep], 8), h[keep], col = "lightgray", border = NA)
+  lines(xs, dgamma(xs, shape = r$alpha_ML, scale = 1), lwd = 1)
+  box()
+  xl <- if (i %% 4 == 0) c(0, 2, 4, 6, 8) else c(0, 2, 4, 6, "")   # no "8" where two panels meet
+  if (i > 4) axis(1, at = c(0, 2, 4, 6, 8), labels = xl) else axis(1, at = c(0, 2, 4, 6, 8), labels = FALSE)
+  if (i %% 4 == 1) axis(2, at = 10^(-3:1), labels = c(expression(10^-3), expression(10^-2), expression(10^-1),
+                                                       expression(10^0), expression(10^1)), las = 1)
+  else axis(2, at = 10^(-3:1), labels = FALSE)
+  legend("topright", legend = c(sprintf("(%s) %s", letters[i], r$dataset), sprintf("S = %d", r$S)),
+         bty = "n", text.font = c(1, 3), cex = c(1, 0.9))
+}
+mtext(expression("scaled abundance, " * x / theta), side = 1, outer = TRUE, line = 2)
+mtext("probability density", side = 2, outer = TRUE, line = 2.8)
+invisible(dev.off())
+cat("->", out_dir, "\n")
