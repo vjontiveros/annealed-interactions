@@ -64,7 +64,8 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
     mx <- mean(xv); sx <- sd(xv); mM <- mean(Mv); sM <- sd(Mv)
     xs <- (xv - mx) / sx; Ms <- (Mv - mM) / sM
     ZZ <- cbind(1, xs, Ms, xs^2, xs * Ms, Ms^2, yv, xs * yv, Ms * yv)
-    boot_coefs_1 <- matrix(NA_real_, nrow = B1, ncol = 3)
+    boot_coefs_1 <- matrix(NA_real_, nrow = max(B1, 1), ncol = 3)
+    if (B1 == 0) boot_coefs_1[1, ] <- fit1$coefficients    # B1 = 0: least-squares fit, no bootstrap
     for (b in seq_len(B1)) {
       w <- tabulate(sample.int(n, n, replace = TRUE), n)
       s <- drop(crossprod(w, ZZ))
@@ -130,7 +131,7 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
 
     # ---------------- joint replicates
     j <- seq_len(min(n_keep, B2))
-    j1 <- (j - 1) %% B1 + 1
+    j1 <- (j - 1) %% max(B1, 1) + 1
     reps[[out_line]] <- data.frame(S = i, rep = j,
                                    b0 = boot_coefs_1[j1, 1], b1 = boot_coefs_1[j1, 2],
                                    b2 = boot_coefs_1[j1, 3],
