@@ -1,0 +1,8 @@
+BCI      S= 70 T=  8 kappa=0.68 | alpha data 1.71 | simulated: median 1.74 (68% 0.731-3.02; 95% 0-3.93), P(alpha>1) 0.780, alpha=0 0.055 | zeros sim 0.00 obs 0.00 | div 0 | 6 s
+LZ       S= 15 T=324 kappa=0.74 | alpha data 0.157 | simulated: median 0.155 (68% 0.141-0.171; 95% 0.13-0.185), P(alpha>1) 0.000, alpha=0 0.000 | zeros sim 0.17 obs 0.37 | div 0 | 32 s
+LMz      S= 34 T=252 kappa=0.96 | alpha data 0.0531 | simulated: median 0.075 (68% 0.0602-0.093; 95% 0.0516-0.126), P(alpha>1) 0.000, alpha=0 0.005 | zeros sim 0.53 obs 0.50 | div 0 | 30 s
+LMp      S= 56 T=252 kappa=0.81 | alpha data 0.0337 | simulated: median 0.0429 (68% 0.0383-0.0483; 95% 0.0331-0.0539), P(alpha>1) 0.000, alpha=0 0.000 | zeros sim 0.69 obs 0.75 | div 0 | 41 s
+ECNASAP  S= 52 T= 25 kappa=0.81 | alpha data 0.338 | simulated: median 0.352 (68% 0.254-0.469; 95% 0.176-0.564), P(alpha>1) 0.000, alpha=0 0.005 | zeros sim 0.10 obs 0.00 | div 0 | 13 s
+PP       S= 14 T=493 kappa=0.97 | alpha data 0.162 | simulated: median 0.382 (68% 0.277-0.526; 95% 0.2-1.05), P(alpha>1) 0.035, alpha=0 0.005 | zeros sim 0.52 obs 0.33 | div 0 | 29 s
+WG       S= 20 T= 51 kappa=0.60 | alpha data 0.465 | simulated: median 0.499 (68% 0.415-0.611; 95% 0.338-0.728), P(alpha>1) 0.000, alpha=0 0.000 | zeros sim 0.08 obs 0.00 | div 0 | 9 s
+NABBS    S= 74 T= 57 kappa=0.84 | alpha data 0.271 | simulated: median 0.287 (68% 0.249-0.33; 95% 0.223-0.382), P(alpha>1) 0.000, alpha=0 0.000 | zeros sim 0.16 obs 0.02 | div 0 | 23 s
