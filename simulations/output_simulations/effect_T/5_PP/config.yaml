@@ -1,0 +1,16 @@
+# Effect of T (analyses/effect_T.R design): PP, S = 14, T = 493, per-pair parameters
+path : 'simulations/output_simulations/effect_T/5_PP'
+dt : 0.017983142857142857
+Nprint : 7
+Nsteps : 492
+Nspecies : 14
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261214
+r : 1
+mu : -0.4501970424789779
+sigma2_int : 0.54648089407356515
+sigma2_env : 0.80162118088900003
+Nreal : 200
+fmt : '%.7g'

@@ -1,0 +1,16 @@
+# Effect of T (analyses/effect_T.R design): ECNASAP, S = 52, T = 25, per-pair parameters
+path : 'simulations/output_simulations/effect_T/4_ECNASAP'
+dt : 0.019165599999999998
+Nprint : 20
+Nsteps : 24
+Nspecies : 52
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261213
+r : 1
+mu : -9.6363462602011953
+sigma2_int : 0.0036676245281576764
+sigma2_env : 0.18740673902499999
+Nreal : 200
+fmt : '%.7g'

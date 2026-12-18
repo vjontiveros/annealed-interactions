@@ -1,0 +1,16 @@
+# Validation point 8 (validation_design.py): interactions transect, y1 = 0.05, y2 = 1.35, alpha = 0.4483
+path : 'output_simulations/validation/8_interactions_y1_0.05_y2_1.35'
+dt : 0.018416666666666668
+Nprint : 12
+Nsteps : 199
+Nspecies : 200
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261216
+r : 1
+mu : -10
+sigma2_int : 14.917500000000002
+sigma2_env : 0.0045248868778280547
+Nreal : 100
+fmt : '%.7g'

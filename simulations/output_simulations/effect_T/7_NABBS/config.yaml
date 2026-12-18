@@ -1,0 +1,16 @@
+# Effect of T (analyses/effect_T.R design): NABBS, S = 74, T = 57, per-pair parameters
+path : 'simulations/output_simulations/effect_T/7_NABBS'
+dt : 0.01966707142857143
+Nprint : 28
+Nsteps : 56
+Nspecies : 74
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261216
+r : 1
+mu : -12.103311857126711
+sigma2_int : 1.1207431116425584
+sigma2_env : 0.18443589160000001
+Nreal : 200
+fmt : '%.7g'

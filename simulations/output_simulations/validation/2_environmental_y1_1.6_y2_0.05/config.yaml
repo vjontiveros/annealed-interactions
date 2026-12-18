@@ -1,0 +1,16 @@
+# Validation point 2 (validation_design.py): environmental transect, y1 = 1.6, y2 = 0.05, alpha = 0.6
+path : 'output_simulations/validation/2_environmental_y1_1.6_y2_0.05'
+dt : 0.019384615384615386
+Nprint : 13
+Nsteps : 199
+Nspecies : 200
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261210
+r : 1
+mu : -10
+sigma2_int : 0.63000000000000012
+sigma2_env : 0.12698412698412698
+Nreal : 100
+fmt : '%.7g'

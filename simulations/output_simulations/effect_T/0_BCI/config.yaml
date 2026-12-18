@@ -1,0 +1,16 @@
+# Effect of T (analyses/effect_T.R design): BCI, S = 70, T = 8, per-pair parameters
+path : 'simulations/output_simulations/effect_T/0_BCI'
+dt : 0.019657387096774195
+Nprint : 31
+Nsteps : 7
+Nspecies : 70
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261209
+r : 1
+mu : -22.175992348158776
+sigma2_int : 10.526997344639701
+sigma2_env : 0.00180126394569
+Nreal : 200
+fmt : '%.7g'

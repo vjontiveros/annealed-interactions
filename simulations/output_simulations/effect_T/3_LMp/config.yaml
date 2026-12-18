@@ -1,0 +1,16 @@
+# Effect of T (analyses/effect_T.R design): LMp, S = 56, T = 252, per-pair parameters
+path : 'simulations/output_simulations/effect_T/3_LMp'
+dt : 0.019827017543859647
+Nprint : 57
+Nsteps : 251
+Nspecies : 56
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261212
+r : 1
+mu : -10.448927893931076
+sigma2_int : 5.2397718138890719
+sigma2_env : 0.6585744486759999
+Nreal : 200
+fmt : '%.7g'

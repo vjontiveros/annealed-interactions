@@ -1,0 +1,16 @@
+# Effect of T (analyses/effect_T.R design): WG, S = 20, T = 51, per-pair parameters
+path : 'simulations/output_simulations/effect_T/6_WG'
+dt : 0.019737090909090909
+Nprint : 55
+Nsteps : 50
+Nspecies : 20
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261215
+r : 1
+mu : -7.9828274604409701
+sigma2_int : 0.0045953866168356658
+sigma2_env : 0.130761068881
+Nreal : 200
+fmt : '%.7g'

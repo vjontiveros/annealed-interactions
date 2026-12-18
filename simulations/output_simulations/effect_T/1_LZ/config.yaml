@@ -1,0 +1,16 @@
+# Effect of T (analyses/effect_T.R design): LZ, S = 15, T = 324, per-pair parameters
+path : 'simulations/output_simulations/effect_T/1_LZ'
+dt : 0.019916489795918368
+Nprint : 49
+Nsteps : 323
+Nspecies : 15
+Nextra : 0
+x0 : stationary
+burn_in : auto
+seed : 20261210
+r : 1
+mu : -3.8719357638674232
+sigma2_int : 0.88810599530352707
+sigma2_env : 0.48663599364900001
+Nreal : 200
+fmt : '%.7g'
