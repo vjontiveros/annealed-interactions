@@ -1,32 +1,22 @@
 
 # Packages used in this repository ----------------------------------------
+# (base R packages such as stats and parallel are not listed: they come with R)
 
-packages <- c("tidyverse", #used all over
-              "nnls", #used in gLV_moments
-              "matrixStats", #used in gLV_moments
-              "rgbif", #used to retrieve ecnasap data
-              "dplyr", #used in the gamma estimates analysis
-              "tools", #used in the gamma estimates analysis
-              "MASS", #estimates the shape of the gamma distribution
-              "fitdistrplus", #estimates the shape of the gamma distribution
-              "readxl", #opens excel files
-              "httr", "readr", "fs" #download Mugelsee data
+packages <- c("matrixStats", # rowVars in R/gLV_moments.R and the analyses
+              "tidyverse",   # data preparation in data/*.R (dplyr, tidyr, readr, ...)
+              "rgbif",       # downloads the ECNASAP data (data/ecnasap.R)
+              "readxl",      # reads the women gut Excel file (data/women_gut.R)
+              "httr"         # downloads the Lake Muggelsee data from BioTIME (data/mugelsee.R)
               )
 
-library(httr)
-library(readr)
-library(fs)
-library(tidyverse)
 # Check and install if needed ---------------------------------------------
 
 installed <- rownames(installed.packages())
 to_install <- setdiff(packages, installed)
-if(length(to_install) > 0) install.packages(to_install)
-
+if (length(to_install) > 0) install.packages(to_install)
 
 # Load packages -----------------------------------------------------------
 
-
-lapply(packages, function(pkg) {
-  library(pkg, character.only = TRUE)
-})
+invisible(lapply(packages, function(pkg) {
+  suppressPackageStartupMessages(library(pkg, character.only = TRUE))
+}))
