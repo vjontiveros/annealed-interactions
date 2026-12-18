@@ -9,8 +9,15 @@ dt : 0.02
 Nspecies : 50
 Nextra : 20
 
-#Initial conditions
-x0 : np.full(Nspecies, 1./Nspecies)
+#Initial conditions: 'stationary' (stationary Gamma of the DMFT, burn-in 5/M),
+#a number (the same for every species, e.g. 0.02 = 1/Nspecies) or a list
+x0 : stationary
+
+#Time before the first census ('auto': 5/M with the stationary start, 0 otherwise)
+burn_in : auto
+
+#Seed of the random number generator (remove for a random seed)
+seed : 123
 
 #Growth rates
 r : 1.0

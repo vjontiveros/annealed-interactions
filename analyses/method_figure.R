@@ -1,5 +1,5 @@
 # Data of the SM figure of the two regression stages
-# R version of the computations of validacion/py/fig_metodo.py, with the functions of R/gLV_moments.R.
+# Computed with the functions of R/gLV_moments.R.
 #
 # Community: simulations/output_simulations/method_figure/ (simulations/config_method_figure.yaml): S = 50, r = 1,
 # sigma_env^2 = 0.05, mu = -2, sigma_int^2 = 2, stationary start, T = 201 censuses with r Delta t = 0.2, no detection

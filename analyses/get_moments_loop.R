@@ -19,7 +19,8 @@ folder <- "data/processed/"
 output_folder <- "output/inference/"
 dir.create(output_folder, showWarnings = FALSE, recursive = TRUE)
 
-# Datasets used in the paper, unless `datasets` is already defined
+# Datasets used in the paper, unless `datasets` is already defined (LZ.RData is not used:
+# the Lake Zurich analysis uses LZ_zoo)
 if (!exists("datasets")) {
   datasets <- c("bci", "LZ_zoo", "Muggelsee_zoo", "Muggelsee_phyto",
                 "ecnasap", "portal_rodents", "women_gut", "WVirginia")

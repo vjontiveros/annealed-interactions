@@ -47,3 +47,11 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Generated locally, regenerable
+.ipynb_checkpoints/
+simulations/output_simulations/validation_z/
+simulations/output_simulations/notebook/
+simulations/config_notebook.yaml
+output/inference_simulation/
+logs/

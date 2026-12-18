@@ -7,7 +7,7 @@
 # Outputs in output/coefficient_variation/:
 #   cv_observed_per_S.csv   observed median CV and fraction of zeros for each S of the core
 #   cv_draws.csv.gz         one row per draw with random replicates (parameters, observed and predicted values)
-#   cv_summary.csv          central values and 68 % intervals per dataset (Fig. 4b)
+#   cv_summary.csv          central values and 68 % intervals per dataset (Fig. 3b)
 #
 # Run from the repository root:  Rscript analyses/coefficient_variation.R
 
