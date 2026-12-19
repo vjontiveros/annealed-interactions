@@ -55,3 +55,4 @@ simulations/output_simulations/notebook/
 simulations/config_notebook.yaml
 output/inference_simulation/
 logs/
+simulations/output_simulations/core_test/

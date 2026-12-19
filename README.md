@@ -42,6 +42,7 @@ otherwise.
 | `validation_z/` | `analyses/validation_z.R` | Standardised errors of the estimates in synthetic communities (SM). |
 | `effect_T/` | `analyses/effect_T.R` | Estimates of α in series simulated with the number of censuses of each dataset (SM). |
 | `method_figure/` | `analyses/method_figure.R` | Data of the regression schematic (Fig. S1). |
+| `core_test/` | `analyses/core_test.R`, `analyses/core_test.py` | Synthetic test of the core criterion (SM): MWSS(*S*) and NLL(*S*) of 60 communities and the recovered cores. |
 
 **Columns of `moments_<dataset>.csv`.** Because the unit of abundance is arbitrary, the identifiable quantities are
 μ, σ²_env/r, rσ²_int and rΔt; estimates are given in units of r = 1. `sigma_env2/r` = σ²_env/r, `mu` = μ,
@@ -133,6 +134,13 @@ Rscript analyses/effect_T.R design
 python  simulations/effect_T_design.py
 Rscript analyses/effect_T.R analyse [number of cores]
 
+# Synthetic test of the core criterion (SM): 3 cases (common noise s2c = 0, 0.05, 0.10) x 20 communities,
+# S = 50 + 20 extra species drawn from a Gamma distribution at each census
+# (series regenerated in a few seconds, not included)
+cd simulations && python core_test_design.py && cd ..
+Rscript analyses/core_test.R [number of cores]
+python  analyses/core_test.py
+
 # Regression schematic (Fig. S1)
 python simulations/simulations_Nspecies_Dynamical_extra_species.py simulations/config_method_figure.yaml
 Rscript analyses/method_figure.R
@@ -186,6 +194,7 @@ parameters μ/κ and σ_int √(1 − 1/S)/κ, with κ = 1 + μ/S (SM). To simul
 | `mu_extra` | `1.e-3` | Mean abundance of the extra species. |
 | `sigma2_extra` | `1.e-4` | Variance of the abundance of the extra species. |
 | `fmt` | `%.18e` | Number format of the output files. |
+| `sigma2_common` | `0` | Variance per unit time of a noise common to the `Nspecies` interacting species (Itô in *x*, as the environmental noise); 0 is the model. For the synthetic test of the core criterion. |
 
 ---
 

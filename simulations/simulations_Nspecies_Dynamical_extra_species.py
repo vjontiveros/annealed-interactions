@@ -9,6 +9,12 @@ estimator returns the effective parameters mu/kappa and sigma_int sqrt(1 - 1/S)/
 kappa = 1 + mu/S. To simulate a community whose estimates are (mu_hat, sigma_int_hat),
 invert exactly: mu = mu_hat k, sigma_int = sigma_int_hat k / sqrt(1 - 1/S), with k = 1/(1 - mu_hat/S).
 
+Option for the synthetic test of the core criterion (the default gives the model above):
+    sigma2_common (default 0): a noise common to all the S interacting species, x_i sqrt(sigma2_common) dW_0 with
+        the same convention as the environmental noise (Ito in x: sqrt(sigma2_common) dW_0 and drift
+        -sigma2_common/2 in log x), i.e. variance sigma2_common per unit time of log x. The extra species do not
+        receive it. With sigma2_common = 0 the output is identical to the model without it.
+
 Output: one file per realization, Sim_<i>_Temp_..._N_<S>_extra_<Nextra>.txt.gz, with a row per census
 (the first after the burn-in) and columns: time, the S abundances, the Nextra extra abundances.
 """
@@ -49,6 +55,7 @@ x0_cfg = config.get('x0', 'stationary')   # 'stationary', a number or a list of 
 burn_in = config.get('burn_in', 'auto')   # time before the first census; 'auto': 5/M (stationary start) or 0
 rng = np.random.default_rng(config.get('seed', None))
 fmt = config.get('fmt', '%.18e')            # number format of the output files
+sigma2_common = float(config.get('sigma2_common', 0.0))   # common noise of the interacting species (core test)
 # Compute shape (k) and scale (theta)
 kG = muG**2 / sigma2G
 thetaG = sigma2G / muG
@@ -65,8 +72,12 @@ def heun_log(u, T, h):
     dW = rng.normal(0.0, np.sqrt(h), u.shape)
     x = np.exp(u)
     a0, b0 = drift_log(x, T), noise_log(x, T)
-    xp = np.exp(u + a0 * h + b0 * dW)
-    return u + 0.5 * (a0 + drift_log(xp, T)) * h + 0.5 * (b0 + noise_log(xp, T)) * dW
+    if sigma2_common > 0:                            # common noise: the same increment for all the species
+        c = np.sqrt(sigma2_common) * rng.normal(0.0, np.sqrt(h), u.shape[:-1] + (1,)) - 0.5 * sigma2_common * h
+    else:
+        c = 0.0
+    xp = np.exp(u + a0 * h + b0 * dW + c)
+    return u + 0.5 * (a0 + drift_log(xp, T)) * h + 0.5 * (b0 + noise_log(xp, T)) * dW + c
 
 def initial_condition(T):
     """(Nreal, Nspecies) initial abundances and burn-in time."""
