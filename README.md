@@ -34,7 +34,7 @@ otherwise.
 | :--- | :--- | :--- |
 | `inference/moments_<dataset>.csv` | `analyses/get_moments_loop.R` | Estimates for every core size: row *i* (counting from 0) ↔ *S* = *i* + 3. |
 | `inference/replicates_<dataset>.csv.gz` | `analyses/get_moments_loop.R` | 1000 joint bootstrap replicates of the five regression coefficients (β₀, β₁, β₂, c₀, c₁) per *S*; 10⁴ per *S* up to the end of the core in ECNASAP and WG (`analyses/extra_replicates.R`). |
-| `cores.csv` | `analyses/core_limits.py` | Core of each dataset (S_lo–S_hi), change points and MWSS levels. |
+| `cores.csv` | `analyses/core_limits.py` | Core of each dataset (S_lo–S_hi, S_mid), change points, MWSS levels, criterion used and largest NLL jump. |
 | `estimates/` | `analyses/estimates.R` | Estimates per *S* (Fig. 3a) and per community with their 68 % intervals (Fig. 2b), and `table_I.tex`. |
 | `coefficient_variation/` | `analyses/coefficient_variation.R` | Observed and predicted temporal coefficient of variation (Fig. 3b). |
 | `sad/` | `analyses/alpha_gamma_MLE.R` | Maximum-likelihood Gamma fits of the SADs (SM). |
@@ -47,7 +47,8 @@ otherwise.
 μ, σ²_env/r, rσ²_int and rΔt; estimates are given in units of r = 1. `sigma_env2/r` = σ²_env/r, `mu` = μ,
 `sigma_int2` = rσ²_int, `r` = carrying capacity *K* **in the units of the data** (not the growth rate), `beta1` = β₁
 (so that rΔt = *K* |β₁|); `e_*` are bootstrap standard errors; `MWSS` is the mean weighted sum of squares used to
-find the core; `rho1` is the lag-one autocorrelation of Σ̂(t); `frac_c0_zero` and `frac_c1_zero` are the fractions of
+find the core; `NLL` is the Gaussian negative log-likelihood per transition of the same fit (without the constant
+log 2π/2), whose jumps are the safeguard of the core; `rho1` is the lag-one autocorrelation of Σ̂(t); `frac_c0_zero` and `frac_c1_zero` are the fractions of
 bootstrap replicates in which the second-stage intercept or slope is zero.
 
 ---
@@ -107,7 +108,14 @@ replicates per *S* in their cores (same seed: the estimates and the first 1000 r
 **Core.** Species are ranked by mean abundance and the model is fitted to the *S* most abundant ones for every *S*.
 log MWSS(*S*) is approximated by three constant levels (optimal segmentation with ℓ₁ cost, `ruptures.Dynp`, segments
 of at least 3 values of *S*); the core is the middle segment. A change point is the first *S* of the next regime, so
-it is not part of the core.
+it is not part of the core. Safeguard: if adding one species raises the NLL by more than τ = 1 nat (that species
+alone multiplies the residual variance of the community by more than e²), the core ends at the previous species and
+its start is the change point of a two-level segmentation of log MWSS up to there. In the eight datasets the
+largest jump is 0.40 nats (BCI, *S* = 7), so their cores are those of the three regimes. The MWSS is normalised by
+the variance that the second stage fits to the species included: with independent noises, as in the model,
+MWSS ≈ 1 for every *S*, and MWSS − 1 is the ratio of the variance common to all the species in a census
+(synchronous fluctuations) to the species' own variance. `moments_<dataset>.csv` computed before `R/gLV_moments.R`
+returned the NLL can be completed, without repeating the bootstrap, with `Rscript analyses/add_nll.R`.
 
 ### 2. Synthetic communities
 

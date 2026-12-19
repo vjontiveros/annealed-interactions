@@ -28,10 +28,10 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
   data_off <- data
   data_off[data_off == 0] <- off     # only for M(t) and Sigma(t)
 
-  out <- as.data.frame(matrix(NA, nrow = length(ranks), ncol = 14))
+  out <- as.data.frame(matrix(NA, nrow = length(ranks), ncol = 15))
   colnames(out) <- c("sigma_env2/r", "mu", "sigma_int2", "r", "beta1",
                      "e_sigma_env2/r", "e_mu", "e_sigma_int2", "e_r", "e_beta1", "MWSS",
-                     "rho1", "frac_c0_zero", "frac_c1_zero")
+                     "rho1", "frac_c0_zero", "frac_c1_zero", "NLL")
   reps <- vector("list", length(ranks))
   out_line <- 1
 
@@ -124,10 +124,12 @@ gLV_moments <- function(data, ranks, off = 0, B1 = 1e4, B2 = 1e6, n_keep = 1000,
 
     mrss <- compute_mwss(yv, xv, Mv, Sv, coefs1[1], coefs1[2], coefs1[3],
                          coefs2[1] * abs(beta1), coefs2[2] * abs(beta1))
+    nll <- compute_nll(yv, xv, Mv, Sv, coefs1[1], coefs1[2], coefs1[3],
+                       coefs2[1] * abs(beta1), coefs2[2] * abs(beta1))
 
     out[out_line, ] <- c(ToverR, mu, sigma2, r, beta1, err2[1] / r,
                          err1[3] / abs(beta1), err2[2] * r, err1[1] / abs(beta1), err1[2], mrss,
-                         rho1, mean(boot_coefs[, 1] == 0), mean(boot_coefs[, 2] == 0))
+                         rho1, mean(boot_coefs[, 1] == 0), mean(boot_coefs[, 2] == 0), nll)
 
     # ---------------- joint replicates
     j <- seq_len(min(n_keep, B2))
