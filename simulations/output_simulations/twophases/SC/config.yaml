@@ -1,0 +1,16 @@
+# Fig. S6 (twophases_design.py): SC, zeta_1 = 0.15, zeta_2 = 0.05, mu = -10.0
+path : 'output_simulations/twophases/SC'
+dt : 0.02
+Nprint : 112
+Nsteps : 1000
+Nspecies : 50
+Nextra : 0
+x0 : 'stationary'
+burn_in : 'auto'
+seed : 20261220
+r : 1.0
+mu : -10.0
+sigma2_int : 0.5575000000000001
+sigma2_env : 0.013452914798206277
+Nreal : 1
+fmt : '%.7g'

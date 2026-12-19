@@ -1,0 +1,16 @@
+# Fig. S6 (twophases_design.py): QE, zeta_1 = 5.0, zeta_2 = 0.05, mu = -10.0
+path : 'output_simulations/twophases/QE'
+dt : 0.02
+Nprint : 16
+Nsteps : 10000
+Nspecies : 50
+Nextra : 0
+x0 : 'stationary'
+burn_in : 'auto'
+seed : 20261221
+r : 1.0
+mu : -10.0
+sigma2_int : 0.8
+sigma2_env : 0.3125
+Nreal : 1
+fmt : '%.7g'
