@@ -2,8 +2,8 @@
 
 Input:  output/inference/moments_<dataset>.csv (analyses/get_moments_loop.R); row i (from 0) <-> S = i + 3.
         A segment [a, b) of rows is the core S = a + 3, ..., b + 2.
-Output: output/cores.csv with, for each dataset: S_lo, S_hi and S_mid of the core, the two change points in
-        row indices plus the length of the curve (as ruptures returns them), the median MWSS of the three
+Output: output/cores.csv with, for each dataset: S_lo, S_hi and S_mid of the core (midpoint, rounded up; the other
+        scripts read S_mid from here), the two change points in row indices plus the length of the curve (as ruptures returns them), the median MWSS of the three
         segments and of the core, and the first S whose core includes a zero (if the data are available).
 
 Run from the repository root:  python analyses/core_limits.py
@@ -57,7 +57,7 @@ if __name__ == "__main__":      # run as a script; importing gives core_three_re
         S_lo, S_hi, cps, levels = core_three_regimes(mwss)
         a, b = S_lo - MIN_S, S_hi - MIN_S + 1                 # rows [a, b) of the core
         core_median = float(np.median(mwss[a:b]))
-        rows.append(dict(dataset=name, S_lo=S_lo, S_hi=S_hi, S_mid=(S_lo + S_hi) // 2, row_start=a, row_end=b,
+        rows.append(dict(dataset=name, S_lo=S_lo, S_hi=S_hi, S_mid=(S_lo + S_hi + 1) // 2, row_start=a, row_end=b,
                          change_points=" ".join(map(str, cps)), mwss_levels=" ".join("%.4f" % v for v in levels),
                          mwss_median_core=core_median,
                          first_S_with_zeros=first_S_with_zeros(name, range(MIN_S, MIN_S + len(mwss)))))

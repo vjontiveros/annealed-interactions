@@ -1,16 +1,16 @@
-# Effect of T (analyses/effect_T.R design): LMz, S = 34, T = 252, per-pair parameters
+# Effect of T (analyses/effect_T.R design): LMz, S = 35, T = 252, per-pair parameters
 path : 'simulations/output_simulations/effect_T/2_LMz'
 dt : 0.019977419354838707
 Nprint : 62
 Nsteps : 251
-Nspecies : 34
+Nspecies : 35
 Nextra : 0
 x0 : stationary
 burn_in : auto
 seed : 20261211
 r : 1
-mu : -1.3345932309139079
-sigma2_int : 3.6262215700333766
+mu : -1.3360916669597944
+sigma2_int : 3.631225020843206
 sigma2_env : 0.87598742736400015
 Nreal : 200
 fmt : '%.7g'

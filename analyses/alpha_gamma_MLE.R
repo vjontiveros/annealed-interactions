@@ -25,7 +25,7 @@ for (j in seq_len(nrow(DATASETS))) {
   f <- DATASETS$file[j]; k <- DATASETS$label[j]
   cr <- cores[cores$dataset == f, ]
   if (nrow(cr) != 1) stop("no core for ", f, " in output/cores.csv")
-  S <- floor((cr$S_lo + cr$S_hi) / 2 + 0.5)
+  S <- cr$S_mid                                          # midpoint of the core (output/cores.csv)
 
   load(file.path("data/processed", paste0(f, ".RData")))          # object 'data'
   A <- as.matrix(data)

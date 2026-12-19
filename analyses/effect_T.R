@@ -37,12 +37,13 @@ load_core <- function(f, S) {
 # ================================================================== design
 if (step == "design") {
   E <- read.csv("output/estimates/estimates_core.csv", stringsAsFactors = FALSE)
+  CO <- read.csv("output/cores.csv", stringsAsFactors = FALSE)
   dir.create(SIM_DIR, showWarnings = FALSE, recursive = TRUE)
   rows <- list()
   for (j in seq_len(nrow(DATASETS))) {
     f <- DATASETS$file[j]; k <- DATASETS$label[j]
     d <- E[E$dataset == k, ]
-    S <- round((d$S_min + d$S_max) / 2)                 # half to even, as Python's round
+    S <- CO$S_mid[CO$dataset == f]                      # midpoint of the core (output/cores.csv)
     dat <- load_core(f, S)
     kap <- 1 / (1 - d$mu / S)                           # per-pair parameters (SM, Sec. S6.1)
     mu <- d$mu * kap; se2 <- d$sigma_env^2; si2 <- (d$sigma_int * kap)^2 / (1 - 1 / S)
