@@ -2,7 +2,7 @@
 # Inputs (from the repository root):
 #   output/cores.csv                          core of each dataset (analyses/core_limits.py)
 #   output/inference/moments_<f>.csv          estimator for every S (analyses/get_moments_loop.R)
-#   output/inference/replicates_<f>.csv.gz    1000 joint bootstrap replicates (b0, b1, b2, c0, c1) per S
+#   output/inference/replicates_<f>.csv.gz    joint bootstrap replicates (b0, b1, b2, c0, c1) per S (the first 1000 used)
 #   data/processed/<f>.RData                  abundances
 # Outputs in output/coefficient_variation/:
 #   cv_observed_per_S.csv   observed median CV and fraction of zeros for each S of the core
@@ -118,7 +118,8 @@ for (j in seq_len(nrow(DATASETS))) {
   m <- read.csv(file.path(in_dir, paste0("moments_", f, ".csv")), check.names = FALSE)
   m$S <- seq_len(nrow(m)) + 2
   R <- read.csv(gzfile(file.path(in_dir, paste0("replicates_", f, ".csv.gz"))))
-  R <- R[R$S %in% Ss, ]
+  R <- R[R$S %in% Ss & R$rep <= 1000, ]                # the first 1000 replicates of each S (ECNASAP and WG keep
+                                                       # 10^4 in the core, analyses/extra_replicates.R)
 
   # draws with random replicates (intervals)
   S_b <- Ss[sample.int(length(Ss), N_DRAWS, replace = TRUE)]

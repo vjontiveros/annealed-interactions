@@ -33,7 +33,7 @@ otherwise.
 | Path | Produced by | Contents |
 | :--- | :--- | :--- |
 | `inference/moments_<dataset>.csv` | `analyses/get_moments_loop.R` | Estimates for every core size: row *i* (counting from 0) ↔ *S* = *i* + 3. |
-| `inference/replicates_<dataset>.csv.gz` | `analyses/get_moments_loop.R` | 1000 joint bootstrap replicates of the five regression coefficients (β₀, β₁, β₂, c₀, c₁) per *S*. |
+| `inference/replicates_<dataset>.csv.gz` | `analyses/get_moments_loop.R` | 1000 joint bootstrap replicates of the five regression coefficients (β₀, β₁, β₂, c₀, c₁) per *S*; 10⁴ per *S* up to the end of the core in ECNASAP and WG (`analyses/extra_replicates.R`). |
 | `cores.csv` | `analyses/core_limits.py` | Core of each dataset (S_lo–S_hi), change points and MWSS levels. |
 | `estimates/` | `analyses/estimates.R` | Estimates per *S* (Fig. 3a) and per community with their 68 % intervals (Fig. 2b), and `table_I.tex`. |
 | `coefficient_variation/` | `analyses/coefficient_variation.R` | Observed and predicted temporal coefficient of variation (Fig. 3b). |
@@ -92,6 +92,7 @@ The results of every step are included in `output/`, so the figures can be drawn
 ```bash
 Rscript analyses/get_moments_loop.R        # estimator for every S of the 8 datasets (several hours)
 python  analyses/core_limits.py            # cores -> output/cores.csv
+Rscript analyses/extra_replicates.R        # 10^4 saved replicates per S in the cores of ECNASAP and WG (5 min)
 Rscript analyses/estimates.R               # estimates, intervals and Table I
 Rscript analyses/coefficient_variation.R   # observed and predicted CV
 Rscript analyses/alpha_gamma_MLE.R         # Gamma fits of the SADs
@@ -99,7 +100,9 @@ Rscript analyses/alpha_gamma_MLE.R         # Gamma fits of the SADs
 
 `analyses/get_moments.R` runs the estimator for some datasets only, e.g. `Rscript analyses/get_moments.R LZ_zoo
 portal_rodents`. The estimator uses 10⁴ bootstrap resamples of the log-changes (first stage) and 10⁶ of the censuses
-(second stage) for each *S*, with `set.seed(123)` set once per dataset.
+(second stage) for each *S*, with `set.seed(123)` set once per dataset. In ECNASAP and WG more than 99 % of the replicates have σ_int = 0, so the upper ends of the
+intervals of σ_int and ζ₂ depend on the few replicates with σ_int > 0; `analyses/extra_replicates.R` saves 10⁴
+replicates per *S* in their cores (same seed: the estimates and the first 1000 replicates do not change).
 
 **Core.** Species are ranked by mean abundance and the model is fitted to the *S* most abundant ones for every *S*.
 log MWSS(*S*) is approximated by three constant levels (optimal segmentation with ℓ₁ cost, `ruptures.Dynp`, segments
