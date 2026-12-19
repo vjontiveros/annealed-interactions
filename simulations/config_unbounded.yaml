@@ -1,0 +1,17 @@
+#### Fig. S5 of the SM: unbounded trajectory (sigma2_int above 2(1 - mu)/(1 - sigma2_env/r) = 4.2) ####
+# python simulations_Nspecies_Dynamical_extra_species.py config_unbounded.yaml   (from simulations/)
+path : 'output_simulations/unbounded'
+dt : 0.02
+Nprint : 1
+Nsteps : 142
+Nspecies : 50
+Nextra : 0
+x0 : 0.02
+burn_in : 0
+seed : 1
+r : 1.0
+mu : -1.0
+sigma2_int : 16.0
+sigma2_env : 0.05
+Nreal : 1
+fmt : '%.7g'

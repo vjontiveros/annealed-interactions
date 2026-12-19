@@ -23,7 +23,7 @@ otherwise.
 | **`analyses/`** | Analysis scripts: estimation for every core size, core determination, estimates per community and Table I, predicted and observed variability, Gamma fits of the SADs, and the analyses of the synthetic communities. |
 | **`data/`** | `raw/`: original data; `processed/`: abundance time series (`.RData`, object `data`, censuses × species); `*.R`: scripts that build `processed/` from `raw/` or from the online sources. |
 | **`simulations/`** | Simulator of the stochastic gLV model (`simulations_Nspecies_Dynamical_extra_species.py`), its configuration files, and the scripts that generate the synthetic communities of the manuscript. |
-| `simulations/output_simulations/` | Simulated time series analyzed in the manuscript: `validation/` (Fig. 2a), `effect_T/` (effect of the number of censuses, SM), `twophases/` (Fig. S6) and `method_figure/` (Fig. S1). |
+| `simulations/output_simulations/` | Simulated time series analyzed in the manuscript: `validation/` (Fig. 2a), `effect_T/` (effect of the number of censuses, SM), `unbounded/` (Fig. S5), `twophases/` (Fig. S6) and `method_figure/` (Fig. S1). |
 | **`output/`** | All the results from which the figures and Table I are drawn (see below). |
 | **`notebook/`** | `figures.ipynb`: draws all the figures of the manuscript and the SM from `output/`. `Example_simulation_and_analysis.ipynb`: the whole method on one simulated community. |
 | **`figures/`** | Figures written by `notebook/figures.ipynb`. |
@@ -140,6 +140,9 @@ Rscript analyses/effect_T.R analyse [number of cores]
 cd simulations && python core_test_design.py && cd ..
 Rscript analyses/core_test.R [number of cores]
 python  analyses/core_test.py
+
+# Unbounded trajectory (Fig. S5; drawn by figures.ipynb)
+cd simulations && python simulations_Nspecies_Dynamical_extra_species.py config_unbounded.yaml && cd ..
 
 # The two ecological phases (Fig. S6): one community of S = 50 species in each phase (drawn by figures.ipynb)
 cd simulations && python twophases_design.py && cd ..
