@@ -56,3 +56,5 @@ simulations/config_notebook.yaml
 output/inference_simulation/
 logs/
 simulations/output_simulations/core_test/
+simulations/output_simulations/finite_S/
+simulations/output_simulations/effect_T_offset/

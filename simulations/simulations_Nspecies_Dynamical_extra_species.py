@@ -15,6 +15,15 @@ Option for the synthetic test of the core criterion (the default gives the model
         -sigma2_common/2 in log x), i.e. variance sigma2_common per unit time of log x. The extra species do not
         receive it. With sigma2_common = 0 the output is identical to the model without it.
 
+Option for the check of the effective process of a species with finite S (analyses/finite_S.py; the default gives the
+model above):
+    interaction_noise (default 'species'): with 'mean', every interacting species receives, at all times, the
+        interaction noise averaged over species in the stationary state of the community of S species,
+        sigma^2 (1 - 1/S) Sigma_S, instead of (sigma^2/S) sum_{j!=i} x_j^2, with Sigma_S = 2 M (M + T/kappa)/(2 - zeta_2),
+        M = (r - T)/(1 - mu (1 - 1/S)), kappa = 1 + mu/S and zeta_2 = sigma^2 (1 - 1/S) M/kappa (SM, Sec. S6.1). It is
+        the noise of the effective process of one species; it does not depend on x, so the Ito and Stratonovich
+        readings coincide. The random numbers drawn are the same as with 'species'.
+
 Output: one file per realization, Sim_<i>_Temp_..._N_<S>_extra_<Nextra>.txt.gz, with a row per census
 (the first after the burn-in) and columns: time, the S abundances, the Nextra extra abundances.
 """
@@ -56,6 +65,9 @@ burn_in = config.get('burn_in', 'auto')   # time before the first census; 'auto'
 rng = np.random.default_rng(config.get('seed', None))
 fmt = config.get('fmt', '%.18e')            # number format of the output files
 sigma2_common = float(config.get('sigma2_common', 0.0))   # common noise of the interacting species (core test)
+interaction_noise = config.get('interaction_noise', 'species')   # 'species' (the model) or 'mean' (finite-S check)
+if interaction_noise not in ('species', 'mean'):
+    raise ValueError("interaction_noise must be 'species' or 'mean'")
 # Compute shape (k) and scale (theta)
 kG = muG**2 / sigma2G
 thetaG = sigma2G / muG
@@ -64,7 +76,18 @@ thetaG = sigma2G / muG
 def drift_log(x, T):
     return r - T - x + mu / Nspecies * (x.sum(axis=-1, keepdims=True) - x)
 
+def mean_noise_log(T):
+    """Noise coefficient of log x of the effective process with finite S (interaction_noise = 'mean'):
+    sqrt(2 T + sigma^2 (1 - 1/S) Sigma_S), the interaction noise averaged over species in the stationary state."""
+    kap = 1 + mu / Nspecies
+    M = (r - T) / (1 - mu * (1 - 1 / Nspecies))
+    z2 = sigma**2 * (1 - 1 / Nspecies) * M / kap
+    Sig = 2 * M * (M + T / kap) / (2 - z2)
+    return np.sqrt(2 * T + sigma**2 * (1 - 1 / Nspecies) * Sig)
+
 def noise_log(x, T):
+    if interaction_noise == 'mean':
+        return np.full(x.shape, mean_noise_log(T))
     x2 = x * x
     return np.sqrt(2 * T + sigma**2 / Nspecies * (x2.sum(axis=-1, keepdims=True) - x2))
 

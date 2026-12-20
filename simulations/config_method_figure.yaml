@@ -1,19 +1,21 @@
 # Community of the SM figure of the regression (Fig. S1; analyses/method_figure.R): S = 50, r = 1,
-# sigma_env^2 = 0.05, mu = -2, sigma_int^2 = 2 (y1 = 0.16, y2 = 0.63, alpha = 1.44), stationary start with a burn-in
-# of 5/M, T = 201 censuses with r Delta t = 0.2 (10 integration steps of 0.02 per census).
+# sigma_env^2 = 0.05, mu = -2, sigma_int^2 = 1 (y1 = 0.16, y2 = 0.32, alpha = 2.66), stationary start with a burn-in
+# of 5/M, T = 1001 censuses with r Delta t = 0.2 (10 integration steps of 0.02 per census), i.e. 50 000 transitions.
+# With stronger interactions the tail of the SAD gets longer and the 3D cloud of panel (a) fills only a small part of
+# its box; with these, the box holds all the points and the slope of the second stage is still clear.
 # Run from the repository root:  python simulations/simulations_Nspecies_Dynamical_extra_species.py simulations/config_method_figure.yaml
 path : 'simulations/output_simulations/method_figure'
 dt : 0.02
 Nprint : 10
-Nsteps : 200
+Nsteps : 1000
 Nspecies : 50
 Nextra : 0
 x0 : stationary
 burn_in : auto
-seed : 20261210
+seed : 20261214
 r : 1
 mu : -2
-sigma2_int : 2
+sigma2_int : 1
 sigma2_env : 0.05
 Nreal : 1
 fmt : '%.7g'

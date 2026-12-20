@@ -23,7 +23,7 @@ otherwise.
 | **`analyses/`** | Analysis scripts: estimation for every core size, core determination, estimates per community and Table I, predicted and observed variability, Gamma fits of the SADs, and the analyses of the synthetic communities. |
 | **`data/`** | `raw/`: original data; `processed/`: abundance time series (`.RData`, object `data`, censuses × species); `*.R`: scripts that build `processed/` from `raw/` or from the online sources. |
 | **`simulations/`** | Simulator of the stochastic gLV model (`simulations_Nspecies_Dynamical_extra_species.py`), its configuration files, and the scripts that generate the synthetic communities of the manuscript. |
-| `simulations/output_simulations/` | Simulated time series analyzed in the manuscript: `validation/` (Fig. 2a), `effect_T/` (effect of the number of censuses, SM), `unbounded/` (Fig. S5), `twophases/` (Fig. S6) and `method_figure/` (Fig. S1). |
+| `simulations/output_simulations/` | Simulated time series analyzed in the manuscript: `validation/` (Fig. 2a), `effect_T/` (effect of the number of censuses, SM), `unbounded/` (Fig. S5), `twophases/` (Fig. S6) and `method_figure/` (Fig. S1). The series of the checks of the SM (`validation_z/`, `core_test/`, `finite_S/`, `effect_T_offset/`) are regenerated with fixed seeds and not included. |
 | **`output/`** | All the results from which the figures and Table I are drawn (see below). |
 | **`notebook/`** | `figures.ipynb`: draws all the figures of the manuscript and the SM from `output/`. `Example_simulation_and_analysis.ipynb`: the whole method on one simulated community. |
 | **`figures/`** | Figures written by `notebook/figures.ipynb`. |
@@ -41,7 +41,9 @@ otherwise.
 | `validation/` | `analyses/validation.R` | Estimates for the synthetic communities of the two transects (Fig. 2a). |
 | `validation_z/` | `analyses/validation_z.R` | Standardised errors of the estimates in synthetic communities (SM). |
 | `effect_T/` | `analyses/effect_T.R` | Estimates of α in series simulated with the number of censuses of each dataset (SM). |
-| `method_figure/` | `analyses/method_figure.R` | Data of the regression schematic (Fig. S1). |
+| `effect_T_offset/` | `analyses/effect_T_offset.R` | Origin of the offset between simulated and observed α: the ingredients of the sampling added one at a time (SM, Sec. S6.2), and `table_diag.tex`. |
+| `finite_S/` | `analyses/finite_S.py` | Per-pair parameters and shape of the SAD of communities of *S* species simulated with them, and compensation of the fluctuations of the dominant species (SM, Sec. S6.1), and `table_finiteS.tex`. |
+| `method_figure/` | `analyses/method_figure.R` | Data of the regression schematic (Fig. S1): all the transitions of stage 1 (`stage1_points.csv.gz`), the residual variances of stage 2 with the fitted line and its bootstrap band, and the estimates. |
 | `core_test/` | `analyses/core_test.R`, `analyses/core_test.py` | Synthetic test of the core criterion (SM): MWSS(*S*) and NLL(*S*) of 60 communities and the recovered cores. |
 
 **Columns of `moments_<dataset>.csv`.** Because the unit of abundance is arbitrary, the identifiable quantities are
@@ -134,6 +136,19 @@ Rscript analyses/effect_T.R design
 python  simulations/effect_T_design.py
 Rscript analyses/effect_T.R analyse [number of cores]
 
+# Origin of the offset of the effect of T (SM, Sec. S6.2): ideal sampling, then the actual census interval, the
+# detection limit and the actual T, 100 communities per step; uses the design of the effect of T and its results.
+# The run step calls the simulator (environment variable PYTHON, or python3/python in the PATH) and deletes the
+# series after analysing them (about 15 min with 2 cores)
+Rscript analyses/effect_T_offset.R design
+Rscript analyses/effect_T_offset.R run [number of cores] [keep]
+
+# Effective parameters with finite S (SM, Sec. S6.1): 10 communities x 3000 censuses per dataset with the per-pair
+# parameters, with the interaction noise of each species and with the noise averaged over species (about 95 MB of
+# series, not included; 2 min); uses output/estimates/ and output/cores.csv
+cd simulations && python finite_S_design.py && cd ..
+python  analyses/finite_S.py
+
 # Synthetic test of the core criterion (SM): 3 cases (common noise s2c = 0, 0.05, 0.10) x 20 communities,
 # S = 50 + 20 extra species drawn from a Gamma distribution at each census
 # (series regenerated in a few seconds, not included)
@@ -147,7 +162,7 @@ cd simulations && python simulations_Nspecies_Dynamical_extra_species.py config_
 # The two ecological phases (Fig. S6): one community of S = 50 species in each phase (drawn by figures.ipynb)
 cd simulations && python twophases_design.py && cd ..
 
-# Regression schematic (Fig. S1)
+# Regression schematic (Fig. S1): S = 50, sigma2_int = 1, 1001 censuses (drawn by figures.ipynb)
 python simulations/simulations_Nspecies_Dynamical_extra_species.py simulations/config_method_figure.yaml
 Rscript analyses/method_figure.R
 ```
@@ -201,6 +216,7 @@ parameters μ/κ and σ_int √(1 − 1/S)/κ, with κ = 1 + μ/S (SM). To simul
 | `sigma2_extra` | `1.e-4` | Variance of the abundance of the extra species. |
 | `fmt` | `%.18e` | Number format of the output files. |
 | `sigma2_common` | `0` | Variance per unit time of a noise common to the `Nspecies` interacting species (Itô in *x*, as the environmental noise); 0 is the model. For the synthetic test of the core criterion. |
+| `interaction_noise` | `species` | `mean`: every interacting species receives, at all times, the interaction noise averaged over species in the stationary state of the community of *S* species, σ²_int (1 − 1/*S*) Σ_S, as in the effective process of one species; `species` is the model. For the check of the effective parameters with finite *S* (`analyses/finite_S.py`). |
 
 ---
 
